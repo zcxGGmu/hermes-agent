@@ -168,3 +168,33 @@ def test_validate_workdir_blocks_shell_metacharacters_in_windows_paths():
     assert terminal_tool._validate_workdir(r"C:\Users\Alice\project; rm -rf /")
     assert terminal_tool._validate_workdir(r"C:\Users\Alice\project$(whoami)")
     assert terminal_tool._validate_workdir("C:\\Users\\Alice\\project\nwhoami")
+
+
+def test_package_manager_dependency_operations_do_not_look_long_lived():
+    commands = [
+        "npm update vite lodash axios",
+        "npm install vite",
+        "npm install nodemon",
+        "pnpm add vite",
+        "yarn add nodemon",
+        "bun add vite",
+        "pip install uvicorn gunicorn",
+        "python -m pip install uvicorn",
+    ]
+
+    for command in commands:
+        assert terminal_tool._foreground_background_guidance(command) is None, command
+
+
+def test_dev_server_commands_still_look_long_lived():
+    commands = [
+        "vite",
+        "vite --host 0.0.0.0",
+        "npx vite --host 0.0.0.0",
+        "npm run dev",
+        "pnpm run serve",
+        "nodemon server.js",
+    ]
+
+    for command in commands:
+        assert terminal_tool._foreground_background_guidance(command), command

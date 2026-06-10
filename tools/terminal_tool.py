@@ -1648,14 +1648,31 @@ def _strip_quotes(command: str) -> str:
     return result
 
 
+_LONG_LIVED_COMMAND_PREFIX = r"(?:^|[;&|]\s*|&&\s*|\|\|\s*|\$\(\s*)"
 _LONG_LIVED_FOREGROUND_PATTERNS = (
     re.compile(r"\b(?:npm|pnpm|yarn|bun)\s+(?:run\s+)?(?:dev|start|serve|watch)\b", re.IGNORECASE),
     re.compile(r"\bdocker\s+compose\s+up\b", re.IGNORECASE),
     re.compile(r"\bnext\s+dev\b", re.IGNORECASE),
-    re.compile(r"\bvite(?:\s|$)", re.IGNORECASE),
-    re.compile(r"\bnodemon\b", re.IGNORECASE),
-    re.compile(r"\buvicorn\b", re.IGNORECASE),
-    re.compile(r"\bgunicorn\b", re.IGNORECASE),
+    re.compile(
+        _LONG_LIVED_COMMAND_PREFIX
+        + r"(?:(?:npx|bunx)\s+|(?:npm|pnpm|yarn|bun)\s+exec\s+|(?:pnpm|yarn|bun)\s+)?vite(?:\s|$)",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        _LONG_LIVED_COMMAND_PREFIX
+        + r"(?:(?:npx|bunx)\s+|(?:npm|pnpm|yarn|bun)\s+exec\s+)?nodemon(?:\s|$)",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        _LONG_LIVED_COMMAND_PREFIX
+        + r"(?:(?:uv|python(?:3)?\s+-m\s+uv)\s+run\s+)?uvicorn(?:\s|$)",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        _LONG_LIVED_COMMAND_PREFIX
+        + r"(?:(?:uv|python(?:3)?\s+-m\s+uv)\s+run\s+)?gunicorn(?:\s|$)",
+        re.IGNORECASE,
+    ),
     re.compile(r"\bpython(?:3)?\s+-m\s+http\.server\b", re.IGNORECASE),
 )
 
