@@ -2187,6 +2187,13 @@ def _replay_output_history() -> None:
         _OUTPUT_HISTORY_REPLAYING = False
 
 
+def _flush_cprint_stdout() -> None:
+    try:
+        sys.stdout.flush()
+    except Exception:
+        pass
+
+
 def _cprint(text: str):
     """Print ANSI-colored text through prompt_toolkit's native renderer.
 
@@ -2209,6 +2216,7 @@ def _cprint(text: str):
         from prompt_toolkit.application import get_app_or_none, run_in_terminal
     except Exception:
         _pt_print(_PT_ANSI(text))
+        _flush_cprint_stdout()
         return
 
     app = None
@@ -2223,12 +2231,13 @@ def _cprint(text: str):
     if app is None or not getattr(app, "_is_running", False):
         try:
             _pt_print(_PT_ANSI(text))
+            _flush_cprint_stdout()
         except Exception:
             # Fallback when stdout is not a real console (e.g. subprocess
             # worker logging to a file). prompt_toolkit raises
             # NoConsoleScreenBufferError (Windows) or OSError (other).
             try:
-                print(text)
+                print(text, flush=True)
             except Exception:
                 pass
         return
@@ -2239,6 +2248,7 @@ def _cprint(text: str):
         loop = None
     if loop is None:
         _pt_print(_PT_ANSI(text))
+        _flush_cprint_stdout()
         return
 
     import asyncio as _asyncio
@@ -2255,6 +2265,7 @@ def _cprint(text: str):
     # Same thread as the app's loop → safe to print directly.
     if current_loop is loop and loop.is_running():
         _pt_print(_PT_ANSI(text))
+        _flush_cprint_stdout()
         return
 
     # Cross-thread emission: ask the app's event loop to schedule a
@@ -2275,7 +2286,12 @@ def _cprint(text: str):
         try:
             import asyncio as _aio
             import inspect as _inspect
-            coro = run_in_terminal(lambda: _pt_print(_PT_ANSI(text)))
+
+            def _print_and_flush():
+                _pt_print(_PT_ANSI(text))
+                _flush_cprint_stdout()
+
+            coro = run_in_terminal(_print_and_flush)
             if coro is not None and (_inspect.isawaitable(coro) or _inspect.iscoroutine(coro)):
                 _aio.ensure_future(coro)
             # else: run_in_terminal ran the lambda synchronously; nothing more
@@ -2288,6 +2304,7 @@ def _cprint(text: str):
     except Exception:
         try:
             _pt_print(_PT_ANSI(text))
+            _flush_cprint_stdout()
         except Exception:
             pass
 
