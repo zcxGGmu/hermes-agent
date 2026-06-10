@@ -1707,7 +1707,8 @@ _LONG_LIVED_FOREGROUND_PATTERNS = (
     re.compile(r"\b(?:npm|pnpm|yarn|bun)\s+(?:run\s+)?(?:dev|start|serve|watch)\b", re.IGNORECASE),
     re.compile(r"\bdocker\s+compose\s+up\b", re.IGNORECASE),
     re.compile(r"\bnext\s+dev\b", re.IGNORECASE),
-    re.compile(r"\bvite(?:\s|$)", re.IGNORECASE),
+    re.compile(r"(?:^|[;&|]\s*|&&\s*|\|\|\s*|\$\(\s*)vite(?:\s|$)", re.IGNORECASE | re.MULTILINE),
+    re.compile(r"\b(?:npx|npm\s+exec|pnpm\s+(?:exec|dlx)|yarn\s+dlx|bunx)\s+vite(?:\s|$)", re.IGNORECASE),
     re.compile(r"\bnodemon\b", re.IGNORECASE),
     re.compile(r"\buvicorn\b", re.IGNORECASE),
     re.compile(r"\bgunicorn\b", re.IGNORECASE),
@@ -1726,6 +1727,20 @@ def _looks_like_help_or_version_command(command: str) -> bool:
     )
 
 
+def _looks_like_bounded_package_manager_command(command: str) -> bool:
+    """Return True for package manager operations that install/update packages.
+
+    These commands are bounded dependency-management operations even when a
+    package name is also a dev-server binary such as vite or nodemon.
+    """
+    normalized = " ".join(_strip_quotes(command).lower().split())
+    return bool(re.match(
+        r"^(?:npm|pnpm|yarn|bun)\s+"
+        r"(?:install|i|update|upgrade|up|add|remove|rm|uninstall|unlink)\b",
+        normalized,
+    ))
+
+
 def _foreground_background_guidance(command: str) -> str | None:
     """Suggest background mode when a foreground command looks long-lived.
 
@@ -1733,6 +1748,9 @@ def _foreground_background_guidance(command: str) -> str | None:
     follow-up checks or test commands run.
     """
     if _looks_like_help_or_version_command(command):
+        return None
+
+    if _looks_like_bounded_package_manager_command(command):
         return None
 
     # Strip quoted content so keywords inside strings/arguments don't trigger
