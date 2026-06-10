@@ -178,6 +178,11 @@ def _datetime_with_timezone(value: str) -> str:
     return value + "Z"
 
 
+def _normalize_email_body(body: str) -> str:
+    """Convert common CLI-escaped newlines back to real line breaks."""
+    return body.replace("\\r\\n", "\n").replace("\\n", "\n")
+
+
 def get_credentials():
     """Load and refresh credentials from token file."""
     _ensure_authenticated()
@@ -316,8 +321,9 @@ def gmail_get(args):
 
 
 def gmail_send(args):
+    email_body = _normalize_email_body(args.body)
     if _gws_binary():
-        message = MIMEText(args.body, "html" if args.html else "plain")
+        message = MIMEText(email_body, "html" if args.html else "plain")
         message["To"] = args.to
         message["Subject"] = args.subject
         if args.cc:
@@ -339,7 +345,7 @@ def gmail_send(args):
         return
 
     service = build_service("gmail", "v1")
-    message = MIMEText(args.body, "html" if args.html else "plain")
+    message = MIMEText(email_body, "html" if args.html else "plain")
     message["To"] = args.to
     message["Subject"] = args.subject
     if args.cc:
@@ -359,6 +365,7 @@ def gmail_send(args):
 
 
 def gmail_reply(args):
+    email_body = _normalize_email_body(args.body)
     if _gws_binary():
         original = _run_gws(
             ["gmail", "users", "messages", "get"],
@@ -375,7 +382,7 @@ def gmail_reply(args):
         if not subject.startswith("Re:"):
             subject = f"Re: {subject}"
 
-        message = MIMEText(args.body)
+        message = MIMEText(email_body)
         message["To"] = headers.get("from", "")
         message["Subject"] = subject
         if args.from_header:
@@ -404,7 +411,7 @@ def gmail_reply(args):
     if not subject.startswith("Re:"):
         subject = f"Re: {subject}"
 
-    message = MIMEText(args.body)
+    message = MIMEText(email_body)
     message["To"] = headers.get("from", "")
     message["Subject"] = subject
     if args.from_header:

@@ -6,6 +6,8 @@ import subprocess
 import sys
 import types
 from datetime import datetime, timedelta, timezone
+from email import policy
+from email.parser import BytesParser
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -350,7 +352,7 @@ def test_api_gmail_send_uses_conventional_mime_header_casing(api_module):
     args = api_module.argparse.Namespace(
         to="recipient@example.com",
         subject="hello",
-        body="body",
+        body="line one\\nline two\\r\\nline three",
         html=False,
         cc="copy@example.com",
         from_header="sender@example.com",
@@ -366,6 +368,9 @@ def test_api_gmail_send_uses_conventional_mime_header_casing(api_module):
     assert "Subject: hello" in raw_text
     assert "Cc: copy@example.com" in raw_text
     assert "From: sender@example.com" in raw_text
+    parsed = BytesParser(policy=policy.default).parsebytes(raw)
+    assert parsed.get_content() == "line one\nline two\nline three"
+    assert "line one\\nline two" not in parsed.get_content()
     assert "\nto: " not in raw_text
     assert "\nsubject: " not in raw_text
 
@@ -412,7 +417,7 @@ def test_api_gmail_reply_reads_headers_case_insensitively_and_uses_conventional_
     api_module._run_gws = fake_run_gws
     args = api_module.argparse.Namespace(
         message_id="msg-1",
-        body="reply body",
+        body="reply line one\\nreply line two",
         from_header="recipient@example.com",
         func=api_module.gmail_reply,
     )
@@ -429,6 +434,9 @@ def test_api_gmail_reply_reads_headers_case_insensitively_and_uses_conventional_
     assert "From: recipient@example.com" in raw_text
     assert "In-Reply-To: <msg-1@example.com>" in raw_text
     assert "References: <msg-1@example.com>" in raw_text
+    parsed = BytesParser(policy=policy.default).parsebytes(raw)
+    assert parsed.get_content() == "reply line one\nreply line two"
+    assert "reply line one\\nreply line two" not in parsed.get_content()
     assert "\nto: " not in raw_text
     assert "\nsubject: " not in raw_text
     assert "\nin-reply-to: " not in raw_text
