@@ -27,6 +27,40 @@ pytestmark = pytest.mark.real_concurrent_gate
 
 
 # ---------------------------------------------------------------------------
+# Venv script directory resolution
+# ---------------------------------------------------------------------------
+
+
+@patch.object(cli_main, "_is_windows", return_value=False)
+def test_venv_scripts_dir_prefers_dotvenv_over_venv(_winp, tmp_path):
+    dotvenv_bin = tmp_path / ".venv" / "bin"
+    venv_bin = tmp_path / "venv" / "bin"
+    dotvenv_bin.mkdir(parents=True)
+    venv_bin.mkdir(parents=True)
+
+    with patch.object(cli_main, "PROJECT_ROOT", tmp_path):
+        assert cli_main._venv_scripts_dir() == dotvenv_bin
+
+
+@patch.object(cli_main, "_is_windows", return_value=True)
+def test_venv_scripts_dir_uses_windows_scripts_name(_winp, tmp_path):
+    scripts = tmp_path / ".venv" / "Scripts"
+    scripts.mkdir(parents=True)
+
+    with patch.object(cli_main, "PROJECT_ROOT", tmp_path):
+        assert cli_main._venv_scripts_dir() == scripts
+
+
+@patch.object(cli_main, "_is_windows", return_value=False)
+def test_venv_scripts_dir_returns_none_without_scripts_dir(_winp, tmp_path):
+    (tmp_path / ".venv").mkdir()
+    (tmp_path / "venv").mkdir()
+
+    with patch.object(cli_main, "PROJECT_ROOT", tmp_path):
+        assert cli_main._venv_scripts_dir() is None
+
+
+# ---------------------------------------------------------------------------
 # _detect_concurrent_hermes_instances
 # ---------------------------------------------------------------------------
 

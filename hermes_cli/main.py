@@ -6429,12 +6429,13 @@ def _is_windows() -> bool:
 
 
 def _venv_scripts_dir() -> Path | None:
-    """Return the venv Scripts directory if we're running inside the project venv."""
-    venv_dir = PROJECT_ROOT / "venv"
-    if not venv_dir.is_dir():
-        return None
-    scripts = venv_dir / ("Scripts" if _is_windows() else "bin")
-    return scripts if scripts.is_dir() else None
+    """Return the active project venv scripts directory when present."""
+    scripts_name = "Scripts" if _is_windows() else "bin"
+    for venv_name in (".venv", "venv"):
+        scripts = PROJECT_ROOT / venv_name / scripts_name
+        if scripts.is_dir():
+            return scripts
+    return None
 
 
 def _hermes_exe_shims(scripts_dir: Path) -> list[Path]:
