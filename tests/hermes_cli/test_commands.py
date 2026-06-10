@@ -151,6 +151,19 @@ class TestDerivedDicts:
         assert "/reload_mcp" in COMMANDS
         assert "/gateway" in COMMANDS
 
+    def test_session_command_descriptions_are_distinct(self):
+        start = resolve_command("start")
+        new = resolve_command("new")
+        assert start is not None
+        assert new is not None
+
+        reset_description = COMMANDS["/reset"]
+        assert start.description != new.description
+        assert reset_description != COMMANDS["/new"]
+        assert "platform start pings" in start.description
+        assert "fresh session ID" in new.description
+        assert "Reset the current conversation" in reset_description
+
     def test_commands_by_category_covers_all_categories(self):
         registry_categories = {cmd.category for cmd in COMMAND_REGISTRY if not cmd.gateway_only}
         assert set(COMMANDS_BY_CATEGORY.keys()) == registry_categories
