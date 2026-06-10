@@ -159,6 +159,22 @@ Supported platforms: Telegram, Discord, Slack, WhatsApp, Signal, Email, SMS, Mat
 
 Platform docs: https://hermes-agent.nousresearch.com/docs/user-guide/messaging/
 
+### Dashboard & Desktop UI
+
+```
+hermes dashboard             Start the local web dashboard (default 127.0.0.1:9119)
+hermes dashboard --status    List running dashboard processes
+hermes dashboard --stop      Stop running dashboard processes
+hermes dashboard register    Register a self-hosted dashboard OAuth client with Nous Portal
+hermes desktop               Build and launch the native Electron desktop app
+hermes desktop --source      Launch via electron against apps/desktop/dist
+hermes desktop --build-only  Build the desktop app without launching it
+hermes desktop --skip-build  Launch an existing apps/desktop/release build
+hermes gui                   Deprecated alias for hermes desktop
+```
+
+Use `--host`, `--port`, and `--no-open` with `hermes dashboard` to control where the web UI binds and whether it opens a browser. Binding the dashboard to a non-localhost host requires `--insecure` and should only be used behind your own trusted network/security boundary.
+
 ### Sessions
 
 ```
