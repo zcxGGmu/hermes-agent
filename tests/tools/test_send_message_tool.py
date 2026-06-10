@@ -205,6 +205,36 @@ class TestSendMessageTool:
             force_document=False,
         )
 
+    def test_bare_telegram_target_uses_env_home_channel(self, monkeypatch):
+        monkeypatch.setenv("TELEGRAM_HOME_CHANNEL", "-100123")
+        monkeypatch.setenv("TELEGRAM_HOME_CHANNEL_THREAD_ID", "456")
+        monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "token")
+
+        with patch("tools.interrupt.is_interrupted", return_value=False), \
+             patch("model_tools._run_async", side_effect=_run_async_immediately), \
+             patch("tools.send_message_tool._send_to_platform", new=AsyncMock(return_value={"success": True})) as send_mock, \
+             patch("gateway.mirror.mirror_to_session", return_value=True):
+            result = json.loads(
+                send_message_tool(
+                    {
+                        "action": "send",
+                        "target": "telegram",
+                        "message": "hello",
+                    }
+                )
+            )
+
+        assert result["success"] is True
+        send_mock.assert_awaited_once()
+        call_args = send_mock.call_args
+        assert call_args is not None
+        platform, pconfig, chat_id, message = call_args.args[:4]
+        assert platform == Platform.TELEGRAM
+        assert pconfig.token == "token"
+        assert chat_id == "-100123"
+        assert message == "hello"
+        assert call_args.kwargs["thread_id"] == "456"
+
     def test_cron_duplicate_target_is_skipped_and_explained(self):
         home = SimpleNamespace(chat_id="-1001")
         config, _telegram_cfg = _make_config()

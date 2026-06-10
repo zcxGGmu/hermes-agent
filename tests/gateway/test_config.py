@@ -27,6 +27,23 @@ class TestHomeChannelRoundtrip:
         assert restored.name == "general"
 
 
+class TestEnvHomeChannelOverrides:
+    def test_telegram_home_channel_env_creates_config_slot(self, monkeypatch):
+        monkeypatch.setenv("TELEGRAM_HOME_CHANNEL", "-100123")
+        monkeypatch.setenv("TELEGRAM_HOME_CHANNEL_NAME", "Ops")
+        monkeypatch.setenv("TELEGRAM_HOME_CHANNEL_THREAD_ID", "456")
+
+        config = GatewayConfig()
+        _apply_env_overrides(config)
+
+        home = config.get_home_channel(Platform.TELEGRAM)
+        assert home is not None
+        assert home.chat_id == "-100123"
+        assert home.name == "Ops"
+        assert home.thread_id == "456"
+        assert config.platforms[Platform.TELEGRAM].enabled is False
+
+
 class TestPlatformConfigRoundtrip:
     def test_to_dict_from_dict(self):
         pc = PlatformConfig(
