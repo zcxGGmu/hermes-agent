@@ -409,6 +409,73 @@ _OFFICIAL_DOCS_PRICING: Dict[tuple[str, str], PricingEntry] = {
         source_url="https://api-docs.deepseek.com/quick_start/pricing",
         pricing_version="deepseek-pricing-2026-05-12",
     ),
+    # Xiaomi MiMo
+    (
+        "xiaomi",
+        "mimo-v2-flash",
+    ): PricingEntry(
+        input_cost_per_million=Decimal("0.10"),
+        output_cost_per_million=Decimal("0.30"),
+        cache_read_cost_per_million=Decimal("0.01"),
+        source="official_docs_snapshot",
+        source_url="https://openrouter.ai/xiaomi/mimo-v2-flash",
+        pricing_version="xiaomi-pricing-2026-05",
+    ),
+    (
+        "xiaomi",
+        "mimo-v2-flash-20251210",
+    ): PricingEntry(
+        input_cost_per_million=Decimal("0.10"),
+        output_cost_per_million=Decimal("0.30"),
+        cache_read_cost_per_million=Decimal("0.01"),
+        source="official_docs_snapshot",
+        source_url="https://openrouter.ai/xiaomi/mimo-v2-flash",
+        pricing_version="xiaomi-pricing-2026-05",
+    ),
+    (
+        "xiaomi",
+        "mimo-v2.5",
+    ): PricingEntry(
+        input_cost_per_million=Decimal("0.14"),
+        output_cost_per_million=Decimal("0.28"),
+        cache_read_cost_per_million=Decimal("0.0028"),
+        source="official_docs_snapshot",
+        source_url="https://openrouter.ai/xiaomi/mimo-v2.5",
+        pricing_version="xiaomi-pricing-2026-05",
+    ),
+    (
+        "xiaomi",
+        "mimo-v2.5-20260422",
+    ): PricingEntry(
+        input_cost_per_million=Decimal("0.14"),
+        output_cost_per_million=Decimal("0.28"),
+        cache_read_cost_per_million=Decimal("0.0028"),
+        source="official_docs_snapshot",
+        source_url="https://openrouter.ai/xiaomi/mimo-v2.5",
+        pricing_version="xiaomi-pricing-2026-05",
+    ),
+    (
+        "xiaomi",
+        "mimo-v2.5-pro",
+    ): PricingEntry(
+        input_cost_per_million=Decimal("0.435"),
+        output_cost_per_million=Decimal("0.87"),
+        cache_read_cost_per_million=Decimal("0.0036"),
+        source="official_docs_snapshot",
+        source_url="https://openrouter.ai/xiaomi/mimo-v2.5-pro",
+        pricing_version="xiaomi-pricing-2026-05",
+    ),
+    (
+        "xiaomi",
+        "mimo-v2.5-pro-20260422",
+    ): PricingEntry(
+        input_cost_per_million=Decimal("0.435"),
+        output_cost_per_million=Decimal("0.87"),
+        cache_read_cost_per_million=Decimal("0.0036"),
+        source="official_docs_snapshot",
+        source_url="https://openrouter.ai/xiaomi/mimo-v2.5-pro",
+        pricing_version="xiaomi-pricing-2026-05",
+    ),
     # Google Gemini
     (
         "google",

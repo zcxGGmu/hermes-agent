@@ -192,6 +192,41 @@ def test_custom_endpoint_models_api_pricing_is_supported(monkeypatch):
     assert float(entry.output_cost_per_million) == 2.0
 
 
+def test_xiaomi_mimo_pricing_entries_exist():
+    """Xiaomi MiMo routes should have direct pricing entries."""
+    expected = {
+        "mimo-v2-flash": (0.10, 0.30, 0.01),
+        "mimo-v2.5": (0.14, 0.28, 0.0028),
+        "mimo-v2.5-pro": (0.435, 0.87, 0.0036),
+    }
+
+    for model, (input_cost, output_cost, cache_read_cost) in expected.items():
+        entry = get_pricing_entry(model, provider="xiaomi")
+        assert entry is not None
+        assert entry.input_cost_per_million is not None
+        assert entry.output_cost_per_million is not None
+        assert entry.cache_read_cost_per_million is not None
+        assert float(entry.input_cost_per_million) == input_cost
+        assert float(entry.output_cost_per_million) == output_cost
+        assert float(entry.cache_read_cost_per_million) == cache_read_cost
+
+
+def test_xiaomi_mimo_provider_prefixed_estimate_usage_cost():
+    result = estimate_usage_cost(
+        "xiaomi/mimo-v2.5-pro",
+        CanonicalUsage(
+            input_tokens=1_000_000,
+            output_tokens=500_000,
+            cache_read_tokens=100_000,
+        ),
+        provider="xiaomi",
+    )
+
+    assert result.status == "estimated"
+    assert result.amount_usd is not None
+    assert float(result.amount_usd) == 0.87036
+
+
 def test_deepseek_v4_pro_pricing_entry_exists():
     """Regression test: deepseek-v4-pro must have a pricing entry.
 
