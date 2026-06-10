@@ -192,6 +192,41 @@ def test_custom_endpoint_models_api_pricing_is_supported(monkeypatch):
     assert float(entry.output_cost_per_million) == 2.0
 
 
+def test_claude_fable_5_direct_anthropic_pricing_entry_exists():
+    """Direct Anthropic Claude Fable 5 must not show as unknown cost."""
+    entry = get_pricing_entry(
+        "claude-fable-5",
+        provider="anthropic",
+    )
+
+    assert entry is not None
+    assert entry.input_cost_per_million is not None
+    assert entry.output_cost_per_million is not None
+    assert entry.cache_read_cost_per_million is not None
+    assert entry.cache_write_cost_per_million is not None
+    assert float(entry.input_cost_per_million) == 10.0
+    assert float(entry.output_cost_per_million) == 50.0
+    assert float(entry.cache_read_cost_per_million) == 1.0
+    assert float(entry.cache_write_cost_per_million) == 12.5
+
+
+def test_claude_fable_5_direct_anthropic_estimate_usage_cost():
+    result = estimate_usage_cost(
+        "anthropic/claude-fable-5",
+        CanonicalUsage(
+            input_tokens=1_000_000,
+            output_tokens=500_000,
+            cache_read_tokens=100_000,
+            cache_write_tokens=100_000,
+        ),
+        provider="anthropic",
+    )
+
+    assert result.status == "estimated"
+    assert result.amount_usd is not None
+    assert float(result.amount_usd) == 36.35
+
+
 def test_deepseek_v4_pro_pricing_entry_exists():
     """Regression test: deepseek-v4-pro must have a pricing entry.
 
